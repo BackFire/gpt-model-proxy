@@ -9,7 +9,7 @@ ROOT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 require_binary() {
   if [ ! -x "$HOME/.local/bin/$APP_NAME" ]; then
     printf '%s\n' "missing executable: $HOME/.local/bin/$APP_NAME" >&2
-    printf '%s\n' "build it first: go build -o \"\$HOME/.local/bin/$APP_NAME\" ./cmd/$APP_NAME" >&2
+    printf '%s\n' "build it first: cargo build --release --locked && install target/release/$APP_NAME \"\$HOME/.local/bin/$APP_NAME\"" >&2
     exit 1
   fi
 }
