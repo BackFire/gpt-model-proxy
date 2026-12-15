@@ -1,0 +1,15 @@
+[package]
+name="gpt-model-proxy"
+version="0.1.0"
+edition="2024"
+
+[dependencies]
+anyhow="1"
+axum="0.8"
+tokio={version="1", features=["full"]}
+serde={version="1",features=["derive"]}
+serde_json={version="1",features=["raw_value"]}
+reqwest={version="0.12",default-features=false,features=["rustls-tls-native-roots","stream","http2"]}
+flate2="1"
+futures-util="0.3"
+humantime="2"

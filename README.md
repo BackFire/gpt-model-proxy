@@ -1,6 +1,6 @@
 # gpt-model-proxy
 
-A small Go reverse proxy for OpenAI-compatible APIs. It routes requests by model or rewrites request JSON fields and headers before forwarding them to a configurable upstream.
+A small Rust reverse proxy for OpenAI-compatible APIs. It routes requests by model or rewrites request JSON fields and headers before forwarding them to a configurable upstream.
 
 Primary use case: point Codex at this local proxy and route GPT-6 Astra, Sol, 6.1 Sol, Luna, and internal requests such as `codex-auto-review` to backend-supported models.
 
@@ -17,17 +17,20 @@ Primary use case: point Codex at this local proxy and route GPT-6 Astra, Sol, 6.
 
 ## Build
 
-Requires Go 1.26 or newer.
+Requires stable Rust with Cargo, rustfmt and Clippy. On macOS use `brew install rust`.
 
 ```bash
-go build -o bin/gpt-model-proxy ./cmd/gpt-model-proxy
+cargo build --locked --release
+mkdir -p bin
+install target/release/gpt-model-proxy bin/gpt-model-proxy
 ```
 
 ## Install
 
 ```bash
 mkdir -p "$HOME/.local/bin"
-go build -o "$HOME/.local/bin/gpt-model-proxy" ./cmd/gpt-model-proxy
+cargo build --locked --release
+install target/release/gpt-model-proxy "$HOME/.local/bin/gpt-model-proxy"
 mkdir -p "$HOME/.config/gpt-model-proxy"
 ```
 
@@ -137,7 +140,7 @@ GMP_USER_AGENT=auto \
 bin/gpt-model-proxy
 ```
 
-The proxy logs startup, shutdown, skipped rewrites, and upstream forwarding errors to stderr using Go `slog` text output. It does not print the configured upstream URL. It has no built-in history file or notification output.
+The proxy reports skipped rewrites and upstream errors on stderr. It does not print the configured upstream URL. It has no built-in history file or notification output.
 
 ## Autostart
 
@@ -145,7 +148,8 @@ Prepare the config and credentials as described above, then install the binary a
 
 ```bash
 mkdir -p "$HOME/.local/bin"
-go build -o "$HOME/.local/bin/gpt-model-proxy" ./cmd/gpt-model-proxy
+cargo build --locked --release
+install target/release/gpt-model-proxy "$HOME/.local/bin/gpt-model-proxy"
 scripts/install-autostart.sh
 ```
 
@@ -192,9 +196,11 @@ sudo systemctl disable --now gpt-model-proxy.service
 ## Verify
 
 ```bash
-go test ./...
-go test -race ./...
-go build -o bin/gpt-model-proxy ./cmd/gpt-model-proxy
+cargo test --locked
+cargo clippy --all-targets --locked -- -D warnings
+cargo build --locked --release
+mkdir -p bin
+install target/release/gpt-model-proxy bin/gpt-model-proxy
 sh -n scripts/install-autostart.sh
 ```
 
@@ -254,7 +260,7 @@ After filling the real upstream settings and restarting the service, verify the 
 codex exec --model gpt-6.1-sol "Reply with OK only."
 ```
 
-Run this from a trusted project directory. This sends a model request and may incur upstream usage charges. The proxy's Go tests use local test servers and do not verify account access or gateway-specific request requirements.
+Run this from a trusted project directory. This sends a model request and may incur upstream usage charges. The proxy's Rust tests use local test servers and do not verify account access or gateway-specific request requirements.
 
 If Codex shows `Folder access` on every launch, check `projects."/absolute/path".trust_level` in `~/.codex/config.toml`. Opening restricted does not save trust. Start from a trusted project directory, or explicitly mark the intended directory `trusted` after deciding to allow its config, hooks, and rules. This is independent of model routing and command sandbox permissions.
 
